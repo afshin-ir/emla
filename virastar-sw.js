@@ -1,4 +1,4 @@
-const CACHE_NAME='virastar-offline-v13';
+const CACHE_NAME='virastar-offline-v14';
 const PRECACHE_URLS=[
   './librastar.html',
   './virastar.js',
