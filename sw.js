@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'emla-';
-const CACHE_NAME = 'emla-static-v88';
+const CACHE_NAME = 'emla-static-v89';
 const PRECACHE_URLS = [
   './', './index.html', './afra.html', './site-nav.css', './site-nav.js', './site-footer.js', './book.json', './dictionary.html', './dictionary.json', './dictionary.webp',
   './manifest.json', './favicon.svg', './favicon.ico', './assets/favicon.svg', './assets/book-cover.jpg',
