@@ -1,5 +1,5 @@
 (()=>{
-  const phrase="طراحی سایت و توسعهٔ اپلیکیشن اَفرا توسط: افشین فلاطونی © ۱۴۰۵";
+  const phrase="طراحی و توسعهٔ سایت توسط: افشین فلاطونی © ۱۴۰۵";
   let footer=document.querySelector('.site-footer');
   if(!footer){
     footer=document.createElement('footer');
@@ -15,7 +15,7 @@
     footer.appendChild(note);
   }
   note.className='site-credit';
-  note.innerHTML='طراحی سایت و توسعهٔ <a href="https://afshin-ir.github.io/emla/afra.html">اپلیکیشن اَفرا</a> توسط: افشین فلاطونی © ۱۴۰۵';
+  note.textContent=phrase;
 
   if(!document.getElementById('site-footer-style')){
     const style=document.createElement('style');
