@@ -13,7 +13,7 @@ ENDPOINT = "https://api.cafebazaar.ir/rest-v1/process/AppDetails"
 DATA_OUTPUT = Path("data/cafebazaar-installs.json")
 HTML_OUTPUT = Path("afra.html")
 COUNTER_PATTERN = re.compile(
-    r'(<p class="bazaar-installs" id="afra-bazaar-installs"[^>]*>).*?(</p>)',
+    r'(<span class="bazaar-installs" id="afra-bazaar-installs"[^>]*>).*?(</span>)',
     re.DOTALL,
 )
 PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
@@ -80,11 +80,11 @@ def main() -> None:
     match = COUNTER_PATTERN.search(html)
     if not match:
         raise SystemExit(
-            "Could not find the Cafe Bazaar counter paragraph in afra.html; "
+            "Could not find the Cafe Bazaar counter span inside the Bazaar button in afra.html; "
             "the HTML was not changed."
         )
     visible_count = installs.translate(PERSIAN_DIGITS)
-    replacement = match.group(1) + visible_count + " نصب از بازار" + match.group(2)
+    replacement = match.group(1) + visible_count + " نصب تا الان" + match.group(2)
     HTML_OUTPUT.write_text(
         html[:match.start()] + replacement + html[match.end():], encoding="utf-8"
     )
