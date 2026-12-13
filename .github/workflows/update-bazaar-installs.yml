@@ -1,0 +1,44 @@
+name: Update Afra Cafe Bazaar installs
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/update-bazaar-installs.yml"
+      - "scripts/update_bazaar_installs.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-bazaar-installs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Fetch Cafe Bazaar install count
+        run: python scripts/update_bazaar_installs.py
+
+      - name: Commit updated count
+        run: |
+          if git diff --quiet -- data/cafebazaar-installs.json; then
+            echo "Install count has not changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cafebazaar-installs.json
+          git commit -m "Update Afra Cafe Bazaar install count"
+          git push
