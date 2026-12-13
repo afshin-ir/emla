@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/update-bazaar-installs.yml"
       - "scripts/update_bazaar_installs.py"
+      - "afra.html"
 
 permissions:
   contents: write
