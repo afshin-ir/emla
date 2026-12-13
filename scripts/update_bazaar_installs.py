@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fetch the public Cafe Bazaar install range for Afra and update the site data file."""
+"""Fetch Cafe Bazaar's public install range and embed it directly in Afra's HTML."""
 
 import json
-import os
+import re
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -10,7 +10,13 @@ from pathlib import Path
 
 PACKAGE = "ir.afshin.emla"
 ENDPOINT = "https://api.cafebazaar.ir/rest-v1/process/AppDetails"
-OUTPUT = Path("data/cafebazaar-installs.json")
+DATA_OUTPUT = Path("data/cafebazaar-installs.json")
+HTML_OUTPUT = Path("afra.html")
+COUNTER_PATTERN = re.compile(
+    r'(<p class="bazaar-installs" id="afra-bazaar-installs"[^>]*>).*?(</p>)',
+    re.DOTALL,
+)
+PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
 
 def main() -> None:
@@ -44,23 +50,46 @@ def main() -> None:
 
     properties = result.get("properties") or {}
     if properties.get("statusCode", 200) != 200:
-        raise SystemExit(f"Cafe Bazaar API returned status {properties.get('statusCode')}: {properties.get('errorMessage')}")
+        raise SystemExit(
+            f"Cafe Bazaar API returned status {properties.get('statusCode')}: "
+            f"{properties.get('errorMessage')}"
+        )
 
     reply = (result.get("singleReply") or {}).get("appDetailsReply") or {}
     stats = reply.get("stats") or {}
     installs = stats.get("installCountRange")
     if installs is None or str(installs).strip() == "":
-        raise SystemExit("Cafe Bazaar response did not contain stats.installCountRange; keeping the previous value.")
+        raise SystemExit(
+            "Cafe Bazaar response did not contain stats.installCountRange; "
+            "keeping the previous value."
+        )
 
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    installs = str(installs).strip()
+    DATA_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     data = {
         "package": PACKAGE,
-        "installs": str(installs).strip(),
+        "installs": installs,
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "source": "Cafe Bazaar",
     }
-    OUTPUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Updated Cafe Bazaar install count: {data['installs']}")
+    DATA_OUTPUT.write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    html = HTML_OUTPUT.read_text(encoding="utf-8")
+    match = COUNTER_PATTERN.search(html)
+    if not match:
+        raise SystemExit(
+            "Could not find the Cafe Bazaar counter paragraph in afra.html; "
+            "the HTML was not changed."
+        )
+    visible_count = installs.translate(PERSIAN_DIGITS)
+    replacement = match.group(1) + visible_count + " نصب از بازار" + match.group(2)
+    HTML_OUTPUT.write_text(
+        html[:match.start()] + replacement + html[match.end():], encoding="utf-8"
+    )
+    print(f"Updated Cafe Bazaar install count: {installs}")
+    print(f"Embedded install count in afra.html: {visible_count}")
 
 
 if __name__ == "__main__":
